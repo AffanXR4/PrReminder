@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pengingat PR</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4ff;
+      min-height: 100vh;
+    }
+
+    /* ── LANDING ── */
+    #landing {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    #landing h1 {
+      font-size: 2.4rem;
+      color: #1e3a8a;
+      text-align: center;
+    }
+
+    #landing p {
+      color: #475569;
+      font-size: 1.1rem;
+      text-align: center;
+    }
+
+    .role-cards {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .role-card {
+      background: white;
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 220px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      transition: transform .2s, box-shadow .2s;
+      border: 2px solid transparent;
+    }
+
+    .role-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.14);
+    }
+
+    .role-card.guru { border-color: #6366f1; }
+    .role-card.siswa { border-color: #10b981; }
+
+    .role-card .icon { font-size: 3rem; margin-bottom: 12px; }
+    .role-card h2 { font-size: 1.3rem; color: #1e293b; }
+    .role-card p  { font-size: .85rem; color: #64748b; margin-top: 6px; }
+
+    .role-card.guru .btn-role  { background: #6366f1; }
+    .role-card.siswa .btn-role { background: #10b981; }
+
+    .btn-role {
+      display: inline-block;
+      margin-top: 18px;
+      padding: 10px 24px;
+      border-radius: 50px;
+      color: white;
+      font-weight: 600;
+      font-size: .9rem;
+      border: none;
+      cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-role:hover { opacity: .85; }
+
+    /* ── PAGES ── */
+    .page {
+      display: none;
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .page.active { display: block; }
+
+    /* ── HEADER ── */
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .back-btn {
+      background: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: flex; align-items: center; justify-content: center;
+      transition: background .2s;
+    }
+    .back-btn:hover { background: #e2e8f0; }
+
+    .page-header h1 { font-size: 1.6rem; }
+
+    /* ── GURU PAGE ── */
+    #page-guru { background: #f5f3ff; }
+    #page-guru .page-header h1 { color: #4f46e5; }
+
+    .guru-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 680px) {
+      .guru-layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    .card h3 {
+      font-size: 1rem;
+      color: #374151;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: .82rem;
+      color: #6b7280;
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: .9rem;
+      outline: none;
+      transition: border-color .2s;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: #6366f1;
+    }
+
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .btn-primary {
+      width: 100%;
+      padding: 12px;
+      background: #6366f1;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .btn-primary:hover { background: #4f46e5; }
+
+    /* PR list */
+    .pr-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .pr-item {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-left: 4px solid #6366f1;
+      position: relative;
+    }
+
+    .pr-item .pr-title {
+      font-weight: 700;
+      color: #1e293b;
+      font-size: .95rem;
+    }
+
+    .pr-item .pr-meta {
+      font-size: .78rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .pr-item .pr-desc {
+      font-size: .85rem;
+      color: #475569;
+      margin-top: 6px;
+    }
+
+    .pr-item .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 50px;
+      font-size: .72rem;
+      font-weight: 700;
+      margin-top: 6px;
+    }
+
+    .badge.aktif   { background: #dcfce7; color: #16a34a; }
+    .badge.selesai { background: #e0e7ff; color: #4338ca; }
+    .badge.lewat   { background: #fee2e2; color: #dc2626; }
+
+    .pr-actions {
+      position: absolute;
+      top: 12px; right: 12px;
+      display: flex; gap: 6px;
+    }
+
+    .pr-actions button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: background .15s;
+    }
+    .pr-actions button:hover { background: #e2e8f0; }
+
+    .empty-state {
+      text-align: center;
+      color: #94a3b8;
+      padding: 32px 0;
+      font-size: .9rem;
+    }
+
+    /* ── SISWA PAGE ── */
+    #page-siswa { background: #f0fdf4; }
+    #page-siswa .page-header h1 { color: #059669; }
+
+    .siswa-layout {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: 50px;
+      border: 1.5px solid #d1d5db;
+      background: white;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: all .2s;
+      font-weight: 500;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background: #10b981;
+      color: white;
+      border-color: #10b981;
+    }
+
+    .siswa-pr-item {
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+      border-left: 5px solid #10b981;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .siswa-pr-item.lewat   { border-left-color: #ef4444; }
+    .siswa-pr-item.selesai { border-left-color: #6366f1; opacity: .7; }
+
+    .siswa-pr-info .pr-title {
+      font-weight: 700;
+      color: #1e293b;
+      font-size: 1rem;
+    }
+
+    .siswa-pr-info .pr-meta {
+      font-size: .8rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .siswa-pr-info .pr-desc {
+      font-size: .85rem;
+      color: #475569;
+      margin-top: 8px;
+    }
+
+    .countdown {
+      font-size: .78rem;
+      font-weight: 700;
+      margin-top: 8px;
+      padding: 4px 10px;
+      border-radius: 50px;
+      display: inline-block;
+    }
+
+    .countdown.soon   { background: #fef9c3; color: #854d0e; }
+    .countdown.normal { background: #dcfce7; color: #166534; }
+    .countdown.lewat  { background: #fee2e2; color: #991b1b; }
+
+    .done-btn {
+      flex-shrink: 0;
+      padding: 8px 16px;
+      background: #10b981;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s;
+      white-space: nowrap;
+    }
+    .done-btn:hover { background: #059669; }
+    .done-btn.undone {
+      background: #e2e8f0;
+      color: #475569;
+    }
+    .done-btn.undone:hover { background: #cbd5e1; }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      bottom: 28px; left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 50px;
+      font-size: .9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all .35s;
+      z-index: 999;
+      pointer-events: none;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── STATS ── */
+    .stats-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      flex: 1;
+      min-width: 100px;
+      background: white;
+      border-radius: 12px;
+      padding: 14px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .stat-box .stat-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .stat-box .stat-label {
+      font-size: .75rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ LANDING ══════════════ -->
+<div id="landing">
+  <div style="font-size:3.5rem">📚</div>
+  <h1>Pengingat PR</h1>
+  <p>Kelola dan pantau tugas rumah dengan mudah.<br>Pilih peran Anda untuk melanjutkan.</p>
+
+  <div class="role-cards">
+    <div class="role-card guru" onclick="showPage('guru')">
+      <div class="icon">👩‍🏫</div>
+      <h2>Guru</h2>
+      <p>Tambah, kelola, dan pantau PR yang diberikan kepada siswa.</p>
+      <button class="btn-role">Masuk sebagai Guru</button>
+    </div>
+
+    <div class="role-card siswa" onclick="showPage('siswa')">
+      <div class="icon">🎒</div>
+      <h2>Siswa</h2>
+      <p>Lihat daftar PR, tandai selesai, dan pantau tenggat waktu.</p>
+      <button class="btn-role">Masuk sebagai Siswa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HALAMAN GURU ══════════════ -->
+<div id="page-guru" class="page">
+  <div class="page-header">
+    <button class="back-btn" onclick="showLanding()">←</button>
+    <h1>👩‍🏫 Panel Guru</h1>
+  </div>
+
+  <!-- Stats -->
+  <div style="max-width:960px;margin:0 auto 20px;">
+    <div class="stats-row" id="guru-stats"></div>
+  </div>
+
+  <div class="guru-layout">
+    <!-- Form tambah PR -->
+    <div class="card">
+      <h3>➕ Tambah PR Baru</h3>
+
+      <div class="form-group">
+        <label>Judul PR</label>
+        <input type="text" id="pr-judul" placeholder="Contoh: Latihan Soal Matematika" />
+      </div>
+
+      <div class="form-group">
+        <label>Mata Pelajaran</label>
+        <select id="pr-mapel">
+          <option value="">-- Pilih Mapel --</option>
+          <option>Matematika</option>
+          <option>Bahasa Indonesia</option>
+          <option>Bahasa Inggris</option>
+          <option>IPA</option>
+          <option>IPS</option>
+          <option>PKN</option>
+          <option>Seni Budaya</option>
+          <option>Penjaskes</option>
+          <option>Informatika</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Kelas</label>
+        <input type="text" id="pr-kelas" placeholder="Contoh: 7A, 8B, 9C" />
+      </div>
+
+      <div class="form-group">
+        <label>Tenggat Waktu</label>
+        <input type="datetime-local" id="pr-deadline" />
+      </div>
+
+      <div class="form-group">
+        <label>Deskripsi / Instruksi</label>
+        <textarea id="pr-deskripsi" placeholder="Tuliskan instruksi PR di sini..."></textarea>
+      </div>
+
+      <button class="btn-primary" onclick="tambahPR()">💾 Simpan PR</button>
+    </div>
+
+    <!-- Daftar PR -->
+    <div class="card">
+      <h3>📋 Daftar PR yang Diberikan</h3>
+      <div class="pr-list" id="guru-pr-list">
+        <div class="empty-state">Belum ada PR yang ditambahkan.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ HALAMAN SISWA ══════════════ -->
+<div id="page-siswa" class="page">
+  <div class="page-header">
+    <button class="back-btn" onclick="showLanding()">←</button>
+    <h1>🎒 Daftar PR Saya</h1>
+  </div>
+
+  <div class="siswa-layout">
+    <!-- Stats siswa -->
+    <div class="stats-row" id="siswa-stats"></div>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPR('semua', this)">Semua</button>
+      <button class="filter-btn" onclick="filterPR('aktif', this)">Aktif</button>
+      <button class="filter-btn" onclick="filterPR('selesai', this)">Selesai ✅</button>
+      <button class="filter-btn" onclick="filterPR('lewat', this)">Terlambat ⚠️</button>
+    </div>
+
+    <!-- List PR siswa -->
+    <div id="siswa-pr-list">
+      <div class="empty-state" style="text-align:center;color:#94a3b8;padding:40px 0;">
+        Belum ada PR dari guru.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── APPS SCRIPT URL ──
+  // Ganti URL di bawah ini dengan URL deployment Apps Script kamu
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwKbLKWZPLDV13gzXdl5UYjgfkkf8HO30ScOANnwkc6bim2E52YhoaGwdQzi_E8m1wQ/exec';
+
+  // ── DATA ──
+  let prList = [];
+  let doneSet = new Set();
+  let currentFilter = 'semua';
+  let isLoading = false;
+
+  // ── CORE: Panggil Apps Script via JSONP (menghindari CORS) ──
+  function callScript(params) {
+    return new Promise((resolve, reject) => {
+      const cbName = 'cb_' + Date.now();
+      const url = APPS_SCRIPT_URL + '?' + new URLSearchParams({ ...params, callback: cbName }).toString();
+
+      const script = document.createElement('script');
+      const timer  = setTimeout(() => {
+        cleanup();
+        reject(new Error('Timeout'));
+      }, 15000);
+
+      window[cbName] = (data) => {
+        cleanup();
+        resolve(data);
+      };
+
+      function cleanup() {
+        clearTimeout(timer);
+        delete window[cbName];
+        if (script.parentNode) script.parentNode.removeChild(script);
+      }
+
+      script.onerror = () => { cleanup(); reject(new Error('Script error')); };
+      script.src = url;
+      document.head.appendChild(script);
+    });
+  }
+
+  // Muat data dari Google Sheets
+  async function loadPR() {
+    try {
+      showLoadingToast('⏳ Memuat data...');
+      const data = await callScript({ action: 'getAll' });
+      prList  = Array.isArray(data) ? data : [];
+      doneSet = new Set(prList.filter(p => p.done).map(p => p.id));
+    } catch (err) {
+      toast('❌ Gagal memuat data. Cek koneksi atau URL Apps Script.');
+      console.error(err);
+    }
+  }
+
+  function saveData() {
+    localStorage.setItem('prList', JSON.stringify(prList));
+    localStorage.setItem('doneSet', JSON.stringify([...doneSet]));
+  }
+
+  function showLoadingToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+  }
+
+  // ── NAVIGATION ──
+  async function showPage(role) {
+    document.getElementById('landing').style.display = 'none';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + role).classList.add('active');
+    await loadPR();
+    if (role === 'guru') renderGuruList();
+    if (role === 'siswa') renderSiswaList();
+  }
+  function showLanding() {
+    document.getElementById('landing').style.display = 'flex';
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  }
+
+  // ── HELPERS ──
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  function getStatus(pr) {
+    if (doneSet.has(pr.id)) return 'selesai';
+    const now = new Date();
+    const dl  = new Date(pr.deadline);
+    return dl < now ? 'lewat' : 'aktif';
+  }
+
+  function formatDeadline(dl) {
+    const d = new Date(dl);
+    return d.toLocaleDateString('id-ID', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function countdownText(dl) {
+    const now  = new Date();
+    const diff = new Date(dl) - now;
+    if (diff <= 0) return { text: 'Sudah lewat tenggat!', cls: 'lewat' };
+    const h = Math.floor(diff / 3600000);
+    const d = Math.floor(h / 24);
+    if (d > 1)  return { text: `⏳ ${d} hari lagi`, cls: 'normal' };
+    if (h >= 1) return { text: `⚡ ${h} jam lagi`, cls: 'soon' };
+    const m = Math.floor(diff / 60000);
+    return { text: `🔥 ${m} menit lagi`, cls: 'soon' };
+  }
+
+  // ── GURU ──
+  async function tambahPR() {
+    const judul    = document.getElementById('pr-judul').value.trim();
+    const mapel    = document.getElementById('pr-mapel').value;
+    const kelas    = document.getElementById('pr-kelas').value.trim();
+    const deadline = document.getElementById('pr-deadline').value;
+    const deskripsi= document.getElementById('pr-deskripsi').value.trim();
+
+    if (!judul || !mapel || !kelas || !deadline) {
+      toast('⚠️ Harap isi semua field wajib!');
+      return;
+    }
+
+    const pr = {
+      id: Date.now().toString(),
+      judul, mapel, kelas, deadline, deskripsi,
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      showLoadingToast('⏳ Menyimpan PR...');
+      await callScript({ action: 'tambah', data: JSON.stringify(pr) });
+      await loadPR();
+    } catch (err) {
+      toast('❌ Gagal menyimpan PR. Cek URL Apps Script.');
+      console.error(err);
+      return;
+    }
+
+    renderGuruList();
+    renderGuruStats();
+
+    // reset form
+    ['pr-judul','pr-kelas','pr-deadline','pr-deskripsi'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('pr-mapel').value = '';
+
+    toast('✅ PR berhasil ditambahkan!');
+  }
+
+  async function hapusPR(id) {
+    if (!confirm('Hapus PR ini?')) return;
+
+    try {
+      showLoadingToast('⏳ Menghapus PR...');
+      await callScript({ action: 'hapus', id });
+      await loadPR();
+    } catch (err) {
+      toast('❌ Gagal menghapus PR.');
+      console.error(err);
+      return;
+    }
+
+    renderGuruList();
+    renderGuruStats();
+    toast('🗑️ PR dihapus.');
+  }
+
+  function renderGuruList() {
+    const container = document.getElementById('guru-pr-list');
+    renderGuruStats();
+
+    if (prList.length === 0) {
+      container.innerHTML = '<div class="empty-state">Belum ada PR yang ditambahkan.</div>';
+      return;
+    }
+
+    container.innerHTML = prList.map(pr => {
+      const status = getStatus(pr);
+      const badgeMap = { aktif: 'aktif', selesai: 'selesai', lewat: 'lewat' };
+      const labelMap = { aktif: 'Aktif', selesai: 'Selesai', lewat: 'Terlambat' };
+      return `
+        <div class="pr-item">
+          <div class="pr-actions">
+            <button onclick="hapusPR('${pr.id}')" title="Hapus">🗑️</button>
+          </div>
+          <div class="pr-title">${pr.judul}</div>
+          <div class="pr-meta">📚 ${pr.mapel} &nbsp;|&nbsp; 🏫 Kelas ${pr.kelas}</div>
+          <div class="pr-meta">⏰ ${formatDeadline(pr.deadline)}</div>
+          ${pr.deskripsi ? `<div class="pr-desc">${pr.deskripsi}</div>` : ''}
+          <span class="badge ${badgeMap[status]}">${labelMap[status]}</span>
+        </div>`;
+    }).join('');
+  }
+
+  function renderGuruStats() {
+    const total   = prList.length;
+    const aktif   = prList.filter(p => getStatus(p) === 'aktif').length;
+    const selesai = prList.filter(p => getStatus(p) === 'selesai').length;
+    const lewat   = prList.filter(p => getStatus(p) === 'lewat').length;
+
+    document.getElementById('guru-stats').innerHTML = `
+      <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">Total PR</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#16a34a">${aktif}</div><div class="stat-label">Aktif</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#4338ca">${selesai}</div><div class="stat-label">Selesai</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#dc2626">${lewat}</div><div class="stat-label">Terlambat</div></div>
+    `;
+  }
+
+  // ── SISWA ──
+  async function toggleDone(id) {
+    try {
+      showLoadingToast('⏳ Memperbarui status...');
+      await callScript({ action: 'toggleDone', id });
+      await loadPR();
+    } catch (err) {
+      toast('❌ Gagal memperbarui status.');
+      console.error(err);
+      return;
+    }
+    toast(doneSet.has(id) ? '↩️ PR ditandai belum selesai.' : '🎉 PR ditandai selesai!');
+    renderSiswaList();
+  }
+
+  function filterPR(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSiswaList();
+  }
+
+  function renderSiswaList() {
+    renderSiswaStats();
+    const container = document.getElementById('siswa-pr-list');
+
+    let filtered = prList.filter(pr => {
+      const s = getStatus(pr);
+      if (currentFilter === 'semua')   return true;
+      if (currentFilter === 'aktif')   return s === 'aktif';
+      if (currentFilter === 'selesai') return s === 'selesai';
+      if (currentFilter === 'lewat')   return s === 'lewat';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="text-align:center;color:#94a3b8;padding:40px 0;">
+        Tidak ada PR untuk kategori ini.
+      </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(pr => {
+      const status = getStatus(pr);
+      const cd     = countdownText(pr.deadline);
+      const isDone = doneSet.has(pr.id);
+
+      return `
+        <div class="siswa-pr-item ${status}">
+          <div class="siswa-pr-info">
+            <div class="pr-title">${pr.judul}</div>
+            <div class="pr-meta">📚 ${pr.mapel} &nbsp;|&nbsp; 🏫 Kelas ${pr.kelas}</div>
+            <div class="pr-meta">⏰ ${formatDeadline(pr.deadline)}</div>
+            ${pr.deskripsi ? `<div class="pr-desc">${pr.deskripsi}</div>` : ''}
+            <span class="countdown ${isDone ? 'normal' : cd.cls}">
+              ${isDone ? '✅ Sudah selesai' : cd.text}
+            </span>
+          </div>
+          <button class="done-btn ${isDone ? 'undone' : ''}" onclick="toggleDone('${pr.id}')">
+            ${isDone ? '↩️ Batal' : '✅ Selesai'}
+          </button>
+        </div>`;
+    }).join('');
+  }
+
+  function renderSiswaStats() {
+    const total   = prList.length;
+    const aktif   = prList.filter(p => getStatus(p) === 'aktif').length;
+    const selesai = prList.filter(p => getStatus(p) === 'selesai').length;
+    const lewat   = prList.filter(p => getStatus(p) === 'lewat').length;
+
+    document.getElementById('siswa-stats').innerHTML = `
+      <div class="stat-box"><div class="stat-num">${total}</div><div class="stat-label">Total PR</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#16a34a">${aktif}</div><div class="stat-label">Aktif</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#4338ca">${selesai}</div><div class="stat-label">Selesai</div></div>
+      <div class="stat-box"><div class="stat-num" style="color:#dc2626">${lewat}</div><div class="stat-label">Terlambat</div></div>
+    `;
+  }
+
+  // ── Auto-refresh countdown setiap menit ──
+  setInterval(() => {
+    if (document.getElementById('page-siswa').classList.contains('active')) renderSiswaList();
+    if (document.getElementById('page-guru').classList.contains('active'))  renderGuruList();
+  }, 60000);
+</script>
+</body>
+</html>
